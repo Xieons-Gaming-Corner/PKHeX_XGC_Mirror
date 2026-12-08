@@ -101,7 +101,7 @@ public static class Troubleshooting
     {
         var text = new StringBuilder();
 
-        text.AppendLine(string.Format(MessageStrings.MsgTroubleshootingPluginListHeader, plugins.Count));
+        text.AppendFormat(MessageStrings.MsgTroubleshootingPluginListHeader, plugins.Count).AppendLine();
         if (plugins.Count == 0)
         {
             text.AppendLine(MessageStrings.MsgTroubleshootingPluginListEmpty);
@@ -123,7 +123,7 @@ public static class Troubleshooting
                     fullName = fullName[..^2];
             }
 
-            loaded.Add(new(plugin, fullName ?? "Unknown"));
+            loaded.Add((plugin, fullName ?? "Unknown"));
         }
 
         foreach (var group in loaded.GroupBy(z => z.Group).OrderBy(z => z.Key))

@@ -1,5 +1,6 @@
 0318	s	Defeated Saturn in Valor Cavern/Lake Verity Restored
 0350	s	Lake Valor Water Restored
+0214	s	Stark Mountain Quest Cleared/Elite Four Rematch Unlocked
 0481	r	Uxie Disappeared
 0295	r	Uxie Captured
 0479	r	Mesprit (Verity Cavern) Disappeared
@@ -57,6 +58,7 @@
 1337	i	Found Metal Coat in Iron Ruins
 1338	i	Found Never-Melt Ice in Iceberg Ruins
 1339	i	Found Hard Stone in Rock Peak Ruins
+0304	i	Received TM64
 0151	g	Received Porygon
 0305	g	Received Eevee
 0226	g	Riolu Egg Gift from Riley Pending (Iron Island)
@@ -89,7 +91,7 @@
 0339	g	Received Red Crystal (Mr. Goods)
 0340	g	Received Yellow Crystal (Mr. Goods)
 0347	g	Received All Goods (Mr. Goods)
-0787	i	Found HP Up in dried Lake Valor
+0787	h	Found HP Up (hidden) in dried Lake Valor
 2507	s	Entered Pal Park Catching Show
 0325	r	Dialga/Palkia rifts spawnable
 1051	i	Found Adamant Orb on Mt. Coronet
@@ -255,6 +257,8 @@
 2136	t	Had Veteran Brian 2nd Rematch
 2137	t	Had Veteran Armando Rematch
 2733	*	Learned trendy phrase (Today)
+2737	*	Pokémon News Press Quest Complete (Today)
+0220	*	Pokémon News Press Reward Pending
 2738	t	Defeated Rival in Survival Area (Current Saturday/Sunday)
 2744	t	Defeated Leader Roark in Battleground (Today)
 2745	t	Defeated Leader Gardenia in Battleground (Today)

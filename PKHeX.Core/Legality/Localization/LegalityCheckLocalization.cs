@@ -94,6 +94,7 @@ public sealed class LegalityCheckLocalization
     public string EggLocationTrade { get; init; } = "Able to hatch a traded Egg at Met Location.";
     public string EggLocationTradeFail { get; init; } = "Invalid Egg Location, shouldn't be 'traded' while an Egg.";
     public string EggMetLocationFail { get; init; } = "Can't obtain Egg from Egg Location.";
+    public string EggMoveCombination { get; init; } = "These Egg Moves cannot be inherited in combination in this generation.";
     public string EggNature { get; init; } = "Eggs cannot have their Stat Alignment changed.";
     public string EggPP { get; init; } = "Eggs cannot have modified move PP counts.";
     public string EggPPUp { get; init; } = "Cannot apply PP Ups to an Egg.";
@@ -101,6 +102,7 @@ public sealed class LegalityCheckLocalization
     public string EggShinyPokeStar { get; init; } = "Eggs cannot be a Pokéstar Studios star.";
     public string EggSpecies { get; init; } = "Can't obtain Egg for this species.";
     public string EggUnhatched { get; init; } = "Valid un-hatched Egg.";
+    public string EggBreedChain_0 { get; set; } = "Egg Breed Chain: {0}";
 
     public string EncCondition { get; init; } = "Valid Wild Encounter at location.";
     public string EncConditionBadRNGFrame { get; init; } = "Unable to match encounter conditions to a possible RNG frame.";
@@ -143,6 +145,7 @@ public sealed class LegalityCheckLocalization
     public string EffortShouldBeZero { get; init; } = "Cannot receive EVs.";
     public string EffortEXPIncreased { get; init; } = "All EVs are zero, but leveled above Met Level.";
     public string EffortUntrainedCap { get; init; } = "Individual EV without changing EXP cannot be greater than {0}.";
+    public string EffortUntrainedMoreEXP_0 { get; init; } = "At least {0} more EXP is needed to acquire the current number of EVs.";
 
     public string EvoInvalid { get; init; } = "Evolution not valid (or level/trade evolution unsatisfied).";
     public string EvoTradeReqOutsider { get; init; } = "Outsider {0} should have evolved into {1}.";
@@ -295,6 +298,7 @@ public sealed class LegalityCheckLocalization
     public string MoveEvoFCombination_0 { get; init; } = "Moves combinations is not compatible with {0} evolution.";
     public string MoveFExpectSingle_0 { get; init; } = "Expected: {0}";
     public string MoveKeldeoMismatch { get; init; } = "Keldeo Move/Form mismatch.";
+    public string MovePPMatchesPokewalker { get; init; } = "Move PP exactly matches values from the Pokéwalker initialization bug.";
     public string MovePPMatchesVirtualConsole { get; init; } = "Move PP exactly matches values from the 3DS Virtual Console transfer bug.";
     public string MovePPExpectHealed_01 { get; init; } = "Move {0} PP is below the amount expected ({1}).";
     public string MovePPTooHigh_01 { get; init; } = "Move {0} PP is above the amount allowed ({1}).";

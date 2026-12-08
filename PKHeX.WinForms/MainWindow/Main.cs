@@ -350,8 +350,10 @@ public partial class Main : Form
 
         PKME_Tabs_UpdatePreviewSprite(sender, e);
         if (C_SAV.SAV.HasBox)
-            C_SAV.ReloadSlots();
+            ReloadSlots();
     }
+
+    public void ReloadSlots() => C_SAV.ReloadSlots();
 
     private void ReloadProgramSettings(PKHeXSettings settings, bool skipCore = false)
     {
@@ -363,7 +365,7 @@ public partial class Main : Form
         SpriteName.AllowShinySprite = settings.Sprite.ShinySprites;
         SpriteBuilderUtil.SpriterPreference = settings.Sprite.SpritePreference;
 
-        C_SAV.ModifyPKM = PKME_Tabs.ModifyPKM = settings.SlotWrite.SetUpdatePKM;
+        C_SAV.ModifyPKM = PKME_Tabs.ModifyPKM = !settings.SlotWrite.WriteVerbatim && settings.SlotWrite.SetUpdatePKM;
         C_SAV.FlagIllegal = settings.Display.FlagIllegal;
         C_SAV.M.Hover.GlowHover = settings.Hover.HoverSlotGlowEdges;
         PKME_Tabs.HideSecretValues = settings.Privacy.HideSecretDetails;
@@ -431,10 +433,13 @@ public partial class Main : Form
 
     private void MainMenuBatchEditor(object sender, EventArgs e)
     {
-        using var form = new BatchEditor(PKME_Tabs.PreparePKM(), C_SAV.SAV);
-        form.ShowDialog();
-        C_SAV.SetPKMBoxes(); // refresh
-        C_SAV.UpdateBoxViewers();
+        using var form = new BatchEditor(PKME_Tabs.PreparePKM(), C_SAV.SAV, C_SAV.EditEnv.Slots.Changelog);
+        if (form.ShowDialog() != DialogResult.OK)
+            return;
+
+        foreach (var slot in form.GetModifiedSlots())
+            C_SAV.EditEnv.Slots.UpdateSlot(slot);
+        C_SAV.UpdateUndoRedo();
     }
 
     private void MainMenuFolder(object sender, EventArgs e)
@@ -838,9 +843,11 @@ public partial class Main : Form
 
     private static string GetProgramTitle(SaveFile sav)
     {
-        string title = GetProgramTitle() + $" - {sav.GetType().Name}: ";
+        var type = sav.GetType().Name;
         if (sav is ISaveFileRevision rev)
-            title = title.Insert(title.Length - 2, rev.SaveRevisionString);
+            type += rev.SaveRevisionString;
+
+        var title = GetProgramTitle() + $" - {type}: ";
         var version = GameInfo.GetVersionName(sav.Version);
         if (Settings.Privacy.HideSAVDetails)
             return title + $"[{version}]";
@@ -1387,7 +1394,7 @@ public partial class Main : Form
     {
         try
         {
-            var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
             if (!SaveFinder.TryDetectSaveFile(cts.Token, out var sav))
                 return;
 

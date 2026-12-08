@@ -70,6 +70,7 @@ public enum LegalityCheckResultCode : ushort
     EggLocationTrade,
     EggLocationTradeFail,
     EggMetLocationFail,
+    EggMoveCombination,
     EggNature,
     EggPP,
     EggPPUp,
@@ -254,6 +255,7 @@ public enum LegalityCheckResultCode : ushort
     // Moves - General
     MoveKeldeoMismatch,
     MovesShouldMatchRelearnMoves,
+    MovePPMatchesPokewalker,
     MovePPMatchesVirtualConsole,
 
     // Moves - Shop & Alpha
@@ -393,6 +395,7 @@ public enum LegalityCheckResultCode : ushort
     ContestSheenLEQ_0,
     EggFMetLevel_0,
     EffortUntrainedCap_0,
+    EffortUntrainedMoreEXP_0,
     FormArgumentLEQ_0,
     FormArgumentGEQ_0,
     FormInvalidExpect_0,
@@ -472,6 +475,7 @@ public enum LegalityCheckResultCode : ushort
     // One/Two Arguments: Special
     FirstComplex,
     RibbonsInvalid_0 = FirstComplex, // generated string
+    EggBreedChain_0, // generated string
     WordFilterFlaggedPattern_01, // filter, pattern
     WordFilterInvalidCharacter_0, // filter, pattern
 

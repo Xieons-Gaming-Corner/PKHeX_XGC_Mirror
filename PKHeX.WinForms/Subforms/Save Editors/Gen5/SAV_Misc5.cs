@@ -149,7 +149,7 @@ public partial class SAV_Misc5 : Form
             }
 
             // Roamer status
-            // If you wish to re-catch thundurus/tornadus,
+            // If you wish to re-catch Thundurus/Tornadus,
             // set the status to "Go to route 7" and head
             // to the cabin in where old grandpa and grandma live
             // located at route 7.
@@ -618,7 +618,11 @@ public partial class SAV_Misc5 : Form
 
     private void B_RandForest_Click(object sender, EventArgs e)
     {
-        var source = (SAV is SAV5BW ? Encounters5BW.DreamWorld_BW : Encounters5B2W2.DreamWorld_B2W2).Concat(Encounters5DR.DreamWorld_Common).ToList();
+        // Don't include rare promo/quirks unless the user requests them.
+        var includePromo = ModifierKeys == Keys.Control;
+        var allowDemoBypass = ModifierKeys == Keys.Shift;
+        var source = Encounters5Dream.GetAll(SAV is SAV5BW, includePromo, allowDemoBypass);
+
         var rnd = Util.Rand;
         foreach (var s in AllSlots)
         {

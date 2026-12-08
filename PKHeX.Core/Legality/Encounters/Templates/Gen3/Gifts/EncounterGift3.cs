@@ -55,6 +55,7 @@ public sealed record EncounterGift3 : IEncounterable, IEncounterMatch, IMoveset,
     // Interface dummies
     public bool RibbonEarth { get => false; set { } }
     public bool RibbonCountry { get => false; set { } }
+    public bool RibbonWorld { get => false; set { } }
     public bool RibbonChampionBattle { get => false; set { } }
     public bool RibbonChampionRegional { get => false; set { } }
     public bool RibbonChampionNational { get => false; set { } }
@@ -89,6 +90,7 @@ public sealed record EncounterGift3 : IEncounterable, IEncounterMatch, IMoveset,
             RibbonCountry = RibbonCountry,
             RibbonNational = RibbonNational,
             RibbonEarth = RibbonEarth,
+            RibbonWorld = RibbonWorld,
             RibbonChampionBattle = RibbonChampionBattle,
             RibbonChampionRegional = RibbonChampionRegional,
             RibbonChampionNational = RibbonChampionNational,
@@ -106,7 +108,18 @@ public sealed record EncounterGift3 : IEncounterable, IEncounterMatch, IMoveset,
         pk.SetMaximumPPCurrent(Moves);
 
         // Generate PIDIV
+        if (IsEgg)
+            pk.ID32 = tr.ID32; // temporary, so that eggs generate as desired for their final trainer.
+
         var seed = SetPINGA(pk, criteria, pi);
+        if (IsEgg) // reset back to the fixed IDs if available
+        {
+            if (TID16 is not UnspecifiedID)
+                pk.TID16 = TID16;
+            if (SID16 is not UnspecifiedID)
+                pk.SID16 = SID16;
+        }
+
         bool hatchedEgg = IsEgg && tr.Generation != 3;
         if (hatchedEgg)
         {
@@ -354,7 +367,7 @@ public sealed record EncounterGift3 : IEncounterable, IEncounterMatch, IMoveset,
 
     private uint GetSaneSeed(uint seed) => Method switch
     {
-        BACD_RBCD => Math.Clamp(seed, 3, 213), // BCD digit sum
+        BACD_RBCD => Math.Clamp(seed, 0, 213), // Binary Coded Decimal hh:mm:ss timestamp digit sum from RTC
         BACD_TA when Species is (ushort)Core.Species.Jirachi
             => LCRNG.Next2(seed & 0xFFFF), // table rand, but table result identical
         BACD_TA or BACD_TS // shiny depends on encounter

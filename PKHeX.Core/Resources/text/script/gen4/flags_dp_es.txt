@@ -1,5 +1,6 @@
 0318	s	Saturno derrotado en Caverna Valor/Lago Veraz Restaurado
 0350	s	Agua del Lago Valor Restaurada/Se puede obtener entrada de Palkia/Dialga en Pueblo Caelestis
+0214	s	Misión de Montaña Dura completada
 0351	r	Dialga/Palkia capturado
 0482	r	Dialga/Palkia desaparecido del Columna Lanza
 0511	r	Uxie desaparecido
@@ -43,6 +44,7 @@
 1023	i	Found Adamant/Lustrous Orb in Spear Pillar
 1233	i	Encontrada Tabla Oscura en la Vieja Mansión
 1234	i	Encontrada MT90 en la Vieja Mansión
+0304	i	MT64 recibido
 2401	*	Deportivas deshabilitadas
 2433	s	Se desbloqueó la segunda revancha contra los entrenadores
 0251	g	Huevo Happiny de regalo recibido
@@ -69,7 +71,7 @@
 0339	g	Cristal Rojo recibido (Sr. Curiosidades)
 0340	g	Cristal Amarillo recibido (Sr. Curiosidades)
 0347	g	Todos los objetos recibidos (Sr. Curiosidades)
-0787	i	Más PP encontrado en Lago Valor seco
+0787	h	Más PS (escondida) encontrado en Lago Valor seco
 2507	s	Participado en las capturas del Parque Compi
 1409	t	Corredor Romén derrotado (Mañana)
 1448	t	Policía Iñaki derrotado (Noche)
@@ -232,4 +234,6 @@
 2136	t	2da revancha contra Veteran Brian
 2137	t	Revancha contra Veterano Armando
 2733	*	Frase de moda aprendida (Hoy)
+2737	*	Periódico Local Pokémon quest completado (Hoy)
+0220	*	Recompensa pendiente del Periódico Local Pokémon quest
 2738	t	Rival derrotado en Zona Combate (Sábado/Domingo actual)

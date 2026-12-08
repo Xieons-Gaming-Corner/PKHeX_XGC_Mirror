@@ -10,7 +10,7 @@ public sealed class SAV1StadiumJ : SAV_STADIUM
 {
     // Required since PK1 logic comparing a save file assumes the save file can be U/J
     public override int SaveRevision => 0;
-    public override string SaveRevisionString => "0"; // so we're different from Japanese SAV1Stadium naming...
+    public override string SaveRevisionString => "-0"; // so we're different from Japanese SAV1Stadium naming...
 
     public override PersonalTable1 Personal => PersonalTable.Y;
     public override int MaxEV => EffortValues.Max12;
@@ -125,12 +125,19 @@ public sealed class SAV1StadiumJ : SAV_STADIUM
         return new SlotGroup(name, members, StorageSlotType.Box);
     }
 
-    protected override void WriteSlotStored(PKM pk, Span<byte> data)
+    protected override EntityWriteChanges ConditionForSlot(PKM pk, bool isParty)
     {
-        // pk that have never been boxed have yet to save the 'current level' for box indication
-        // set this value at this time
-        ((PK1)pk).Stat_LevelBox = pk.CurrentLevel;
-        base.WriteSlotStored(pk, data);
+        var changes = base.ConditionForSlot(pk, isParty);
+        if (!isParty && pk is PK1 pk1)
+        {
+            var level = pk.CurrentLevel;
+            if (pk1.Stat_LevelBox != level)
+            {
+                pk1.Stat_LevelBox = level;
+                changes |= EntityWriteChanges.SlotFormatAdjusted;
+            }
+        }
+        return changes;
     }
 
     public static bool IsStadium(ReadOnlySpan<byte> data)
