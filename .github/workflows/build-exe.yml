@@ -1,0 +1,256 @@
+name: Build PKHeX (Manual)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Prevent builds on the same branch from changing the ZIP folder concurrently.
+concurrency:
+  group: pkhex-build-${{ github.repository }}-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: pwsh
+
+jobs:
+  build:
+    name: Build and save PKHeX ZIP
+    runs-on: windows-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Restore dependencies
+        run: |
+          $ErrorActionPreference = "Stop"
+
+          dotnet restore PKHeX.WinForms/PKHeX.WinForms.csproj `
+            --runtime win-x64
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "Dependency restore failed."
+          }
+
+      - name: Publish Windows application
+        run: |
+          $ErrorActionPreference = "Stop"
+
+          dotnet publish PKHeX.WinForms/PKHeX.WinForms.csproj `
+            --configuration Release `
+            --runtime win-x64 `
+            --self-contained false `
+            --no-restore `
+            "-p:PublishSingleFile=true" `
+            "-p:PublishReadyToRun=true" `
+            "-p:IncludeAllContentForSelfExtract=true" `
+            "-p:DebugType=None" `
+            "-p:DebugSymbols=false" `
+            --output publish
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "Application publish failed."
+          }
+
+      - name: Prepare artifact files
+        run: |
+          $ErrorActionPreference = "Stop"
+
+          $exePath = "publish/PKHeX.exe"
+
+          if (-not (Test-Path -LiteralPath $exePath)) {
+            throw "Required artifact was not found: $exePath"
+          }
+
+          $coreCandidates = @(
+            "publish/PKHeX.Core.dll",
+            "PKHeX.Core/bin/Release/net10.0/PKHeX.Core.dll",
+            "PKHeX.Core/bin/Release/net10.0/win-x64/PKHeX.Core.dll"
+          )
+
+          $corePath = $coreCandidates |
+            Where-Object { Test-Path -LiteralPath $_ } |
+            Select-Object -First 1
+
+          if (-not $corePath) {
+            $fallback = Get-ChildItem `
+              -Path "PKHeX.Core/bin/Release" `
+              -Filter "PKHeX.Core.dll" `
+              -Recurse `
+              -File `
+              -ErrorAction SilentlyContinue |
+              Where-Object {
+                $_.FullName -notmatch '[\\/](ref|refint)[\\/]'
+              } |
+              Sort-Object LastWriteTimeUtc -Descending |
+              Select-Object -First 1
+
+            if ($fallback) {
+              $corePath = $fallback.FullName
+            }
+          }
+
+          if (-not $corePath) {
+            throw "Required artifact PKHeX.Core.dll was not found."
+          }
+
+          New-Item -ItemType Directory -Path artifact -Force |
+            Out-Null
+
+          Copy-Item -LiteralPath $exePath `
+            -Destination "artifact/PKHeX.exe" -Force
+
+          Copy-Item -LiteralPath $corePath `
+            -Destination "artifact/PKHeX.Core.dll" -Force
+
+          foreach ($name in @("PKHeX.exe", "PKHeX.Core.dll")) {
+            $file = Get-Item -LiteralPath "artifact/$name"
+
+            if ($file.Length -le 0) {
+              throw "Artifact file is empty: $name"
+            }
+          }
+
+          Get-ChildItem "artifact" |
+            Format-Table Name, Length
+
+      - name: Upload Actions artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PKHeX-win-x64-run${{ github.run_number }}
+          path: artifact/*
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Update branch before saving ZIP
+        run: |
+          $ErrorActionPreference = "Stop"
+
+          git pull --rebase origin "$env:GITHUB_REF_NAME"
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to update the branch before saving the build."
+          }
+
+      - name: Save ZIP and keep only the newest two
+        id: package
+        run: |
+          $ErrorActionPreference = "Stop"
+
+          $folder = "github_actions_builds"
+          $timestamp = [DateTime]::UtcNow.ToString("yyyyMMdd-HHmmssfff")
+          $sha = $env:GITHUB_SHA.Substring(0, 7)
+
+          $name = "PKHeX-$timestamp-run$env:GITHUB_RUN_NUMBER-attempt$env:GITHUB_RUN_ATTEMPT-$sha.zip"
+          $zipPath = Join-Path $folder $name
+
+          New-Item -ItemType Directory -Path $folder -Force |
+            Out-Null
+
+          Compress-Archive `
+            -Path "artifact/*" `
+            -DestinationPath $zipPath `
+            -CompressionLevel Optimal
+
+          if (-not (Test-Path -LiteralPath $zipPath)) {
+            throw "ZIP creation failed."
+          }
+
+          # Use Git commit time for existing ZIPs, not checkout file timestamps.
+          # The newly generated ZIP is always kept as the newest build.
+          $existing = @(
+            Get-ChildItem -LiteralPath $folder -Filter "*.zip" -File |
+              Where-Object { $_.Name -ne $name } |
+              ForEach-Object {
+                $trackedPath = "$folder/$($_.Name)"
+                $commitTime = git log -1 --format=%ct -- "$trackedPath"
+
+                if ($LASTEXITCODE -ne 0) {
+                  throw "Failed to read build history for $trackedPath"
+                }
+
+                [long]$timestampValue = 0
+
+                if (-not [string]::IsNullOrWhiteSpace($commitTime)) {
+                  $timestampValue = [long]::Parse(
+                    ($commitTime | Select-Object -First 1)
+                  )
+                }
+
+                [PSCustomObject]@{
+                  File = $_
+                  CommitTime = $timestampValue
+                }
+              }
+          )
+
+          # Keep the new ZIP plus the newest previous ZIP.
+          $existing |
+            Sort-Object -Property `
+              @{ Expression = { $_.CommitTime }; Descending = $true },
+              @{ Expression = { $_.File.Name }; Descending = $true } |
+            Select-Object -Skip 1 |
+            ForEach-Object {
+              Write-Host "Deleting old build: $($_.File.Name)"
+              Remove-Item -LiteralPath $_.File.FullName -Force
+            }
+
+          "ZIP_NAME=$name" >> $env:GITHUB_OUTPUT
+
+          Get-ChildItem -LiteralPath $folder -Filter "*.zip" |
+            Format-Table Name, Length
+
+      - name: Commit build ZIP and cleanup
+        env:
+          ZIP_NAME: ${{ steps.package.outputs.ZIP_NAME }}
+        run: |
+          $ErrorActionPreference = "Stop"
+
+          git config user.name "github-actions[bot]"
+          git config user.email `
+            "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # Stage deletions as well as the new ZIP.
+          git add -A -- github_actions_builds
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to stage build files."
+          }
+
+          # Force-add the new ZIP in case *.zip is ignored.
+          git add -f -- "github_actions_builds/$env:ZIP_NAME"
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to stage the new build ZIP."
+          }
+
+          git commit -m "Save PKHeX build run $env:GITHUB_RUN_NUMBER; keep latest 2 ZIPs"
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to commit build files."
+          }
+
+          git push origin "HEAD:refs/heads/$env:GITHUB_REF_NAME"
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to push build files. Check branch protection and workflow permissions."
+          }
+
+          "## Saved PKHeX build" >> $env:GITHUB_STEP_SUMMARY
+          "" >> $env:GITHUB_STEP_SUMMARY
+          "- ZIP: github_actions_builds/$env:ZIP_NAME" >> $env:GITHUB_STEP_SUMMARY
+          "- Branch: $env:GITHUB_REF_NAME" >> $env:GITHUB_STEP_SUMMARY
+          "- Retention: newest 2 ZIP files in the repository folder" >> $env:GITHUB_STEP_SUMMARY
